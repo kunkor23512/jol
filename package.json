@@ -1,0 +1,9 @@
+{
+  "name": "jol",
+  "private": true,
+  "type": "module",
+  "description": "Күн және Қор PWA. Сыртқы пакет жоқ; бұл файл тек тесттерді іске қосу үшін.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

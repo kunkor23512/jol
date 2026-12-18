@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <title>Тесттер (браузер)</title>
+  <!-- Node жоқ кезде: node:test / node:assert орнына shim/ ішіндегі шағын нұсқалар қолданылады -->
+  <script type="importmap">
+  { "imports": { "node:test": "./shim/test.js", "node:assert/strict": "./shim/assert.js" } }
+  </script>
+</head>
+<body>
+  <pre id="out">Тесттер жүріп жатыр…</pre>
+  <script type="module">
+    const files = ['./dates.test.js', './habits.test.js', './planner.test.js', './envelopes.test.js', './links.test.js', './lock.test.js'];
+    const out = document.getElementById('out');
+    const lines = [];
+    const log = (s) => { lines.push(s); out.textContent = lines.join('\n'); };
+    try {
+      let loadFail = 0;
+      for (const f of files) {
+        try { await import(f); } catch (e) { loadFail++; log(`FAIL жүктелмеді ${f}: ${e.message}`); }
+      }
+      const { runAll } = await import('./shim/test.js');
+      const r = await runAll(log);
+      log(`\nНӘТИЖЕ: ${r.pass} өтті, ${r.fail + loadFail} құлады`);
+      document.title = r.fail + loadFail ? 'FAIL' : 'PASS';
+    } catch (e) { log('Қате: ' + e.message); }
+  </script>
+</body>
+</html>

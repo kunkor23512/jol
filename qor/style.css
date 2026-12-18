@@ -1,0 +1,28 @@
+/* "Қор" қосымшасының өз түсі мен экрандары */
+:root { --accent: #1f7a5c; --on-accent: #fff; --bar: #1f7a5c; }
+@media (prefers-color-scheme: dark) { :root { --accent: #4cc497; --on-accent: #06231a; --bar: #4cc497; } }
+
+.mt { margin-top: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.stats > div { display: flex; flex-direction: column; }
+.list > li.env { cursor: pointer; }
+.list > li.env.minus { background: color-mix(in srgb, var(--danger) 12%, transparent); border-radius: 8px; padding-left: 6px; }
+
+/* Диаграмма */
+.chart { width: 100%; height: auto; display: block; margin: 6px 0; }
+.chart-bar { fill: var(--bar); }
+.chart-label, .chart-value { fill: var(--text); font-size: 12px; }
+.chart-value { fill: var(--muted); }
+details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); }
+
+/* Ереже жолы */
+.rule-row { display: grid; grid-template-columns: 1fr 1fr 90px; gap: 6px; align-items: center; }
+
+/* Карточкалар */
+.list.cards > li { flex-direction: column; align-items: stretch; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; }
+.idea-text { white-space: pre-wrap; margin: 0; }
+.url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
+.stages { display: grid; gap: 3px; }
+.stages.three { grid-template-columns: repeat(3, 1fr); }
+.stage { min-height: 44px; font: inherit; font-size: .7rem; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 8px; cursor: pointer; padding: 2px; }
+.stage.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }

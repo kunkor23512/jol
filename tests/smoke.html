@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <title>Smoke тест</title>
+  <link rel="stylesheet" href="../shared/base.css">
+</head>
+<body>
+  <!-- Қосымшаның модульдері қатесіз жүктеліп, экрандар ашылатынын тексереді.
+       ?app=kun немесе ?app=qor ; &auto=1 — таныстыруды өтіп, барлық қойындыларды аралайды.
+       Ескерту: бұл бет осы браузердегі тест деректерін жасайды (тек компьютерде қолдан). -->
+  <pre id="errors"></pre>
+  <div id="app"></div>
+  <script type="module">
+    setInterval(() => {}, 50); // headless виртуал уақыты бірден бітіп қалмауы үшін
+    const errs = document.getElementById('errors');
+    const log = (m) => { errs.textContent += m + '\n'; };
+    window.addEventListener('error', (e) => log('ERROR ' + e.message + ' @ ' + e.filename + ':' + e.lineno));
+    window.addEventListener('unhandledrejection', (e) => log('REJECT ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+    const q = new URLSearchParams(location.search);
+    const app = q.get('app') || 'kun';
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    // Уақытқа емес, қайталау санына сүйенеміз (headless виртуал уақытта да жұмыс істейді)
+    async function waitFor(fn, n = 400) { for (let i = 0; i < n; i++) { const v = fn(); if (v) return v; await sleep(50); } return null; }
+    const renders = () => Number(document.body.dataset.renders || 0);
+    async function settle(prev) { await waitFor(() => renders() > prev, 200); await sleep(100); }
+    const btn = (txt) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(txt));
+    async function click(txt) {
+      const b = await waitFor(() => btn(txt)); if (!b) { log('NO BUTTON: ' + txt); return false; }
+      const r = renders(); const m = document.querySelectorAll('.modal').length;
+      b.click();
+      await waitFor(() => renders() > r || document.querySelectorAll('.modal').length !== m, 200);
+      await sleep(100); return true;
+    }
+    const mainText = () => (document.querySelector('main') || {}).textContent || '';
+
+    // Әр қосымша үшін қосымша әрекеттер (қойынды → басылатын түймелер)
+    const EXTRA = {
+      kun: { today: ['Генератор', 'Бүгінге сақтау', '🌙 Кешкі ритуалды'], content: ['+ Жаңа видео'] },
+      qor: { money: ['Ай қорытындысы', 'Тарих', 'Конверттер'] },
+    };
+
+    if (q.get('sw')) {
+      // Service worker тексеруі: тіркеледі ме, кэшке қанша файл түсті
+      log('SW start'); let reg; try { reg = await Promise.race([navigator.serviceWorker.register(`../${app}/sw.js`, { scope: `../${app}/` }), new Promise((_, rej) => setTimeout(() => rej(new Error('register timeout')), 20000))]); } catch (e) { log('SW register error: ' + e.message); }
+      log('SW registered'); await waitFor(() => reg.active, 4000); log('SW wait done');
+      const keys = await caches.keys();
+      const mine = keys.filter((k) => k.startsWith(app + '-'));
+      const n = mine.length ? (await (await caches.open(mine[0])).keys()).length : 0;
+      log(`SW ${app}: active=${!!reg.active} scope=${reg.scope} caches=${JSON.stringify(keys)} files=${n}`);
+      const idx = await caches.match(new URL(`../${app}/index.html`, location.href).href, { ignoreSearch: true });
+      log(`SW ${app}: index.html кэште: ${!!idx}`);
+    }
+    if (!q.get('sw')) await import(`../${app}/app.js`).then(() => log('loaded ' + app)).catch((e) => log('IMPORT FAIL ' + e.message));
+    if (q.get('share')) {
+      // Share Target тексеруі: форма толды ма, мекенжай тазаланды ма
+      if (await waitFor(() => btn('Мысалмен бастау'), 100)) { await click('Мысалмен бастау'); await click('Кейін'); }
+      const inp = await waitFor(() => document.querySelector('.modal input[type="url"]'), 4000);
+      log('SHARE url=' + (inp && inp.value) + ' | note=' + (document.querySelectorAll('.modal input')[3] || {}).value + ' | search=' + JSON.stringify(location.search));
+    }
+    if (q.get('auto')) {
+      if (await waitFor(() => btn('Мысалмен бастау'), 4000)) { await click('Мысалмен бастау'); await click('Кейін'); }
+      await waitFor(() => document.querySelector('.nav-btn'));
+      const tabs = [...document.querySelectorAll('.nav-btn')].map((b) => b.textContent);
+      for (let i = 0; i < tabs.length; i++) {
+        const r0 = renders();
+        document.querySelectorAll('.nav-btn')[i].click();
+        await settle(r0);
+        log(`TAB ${tabs[i]}: ${mainText().replace(/\s+/g, ' ').slice(0, 260)}`);
+        const steps = (EXTRA[app] || {})[['today', 'month', 'habits', 'goals', 'content', 'money', 'ideas', 'links'].find((k) => (EXTRA[app] || {})[k] && tabs[i].includes({ today: 'Бүгін', month: 'Ай', habits: 'Әдеттер', goals: 'Мақсат', content: 'Контент', money: 'Ақша', ideas: 'Идеялар', links: 'Сілтемелер' }[k]))] || [];
+        for (const s of steps) { await click(s); log(`  after "${s}": modals=${document.querySelectorAll('.modal').length} ${mainText().replace(/\s+/g, ' ').slice(0, 200)}`); }
+        document.querySelectorAll('.modal-back').forEach((m) => m.remove());
+      }
+      log('DONE');
+    }
+  </script>
+</body>
+</html>

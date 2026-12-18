@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Күн: қызғылт сары фонда ақ күн -->
+  <rect width="512" height="512" rx="112" fill="#e8741c"/>
+  <circle cx="256" cy="256" r="92" fill="#fff"/>
+  <g stroke="#fff" stroke-width="30" stroke-linecap="round">
+    <line x1="256" y1="70" x2="256" y2="124"/>
+    <line x1="256" y1="388" x2="256" y2="442"/>
+    <line x1="70" y1="256" x2="124" y2="256"/>
+    <line x1="388" y1="256" x2="442" y2="256"/>
+    <line x1="124" y1="124" x2="162" y2="162"/>
+    <line x1="350" y1="350" x2="388" y2="388"/>
+    <line x1="124" y1="388" x2="162" y2="350"/>
+    <line x1="350" y1="162" x2="388" y2="124"/>
+  </g>
+</svg>
